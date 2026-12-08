@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <nice>
-    <WahaPorta></WahaPorta>
+    <WahaPorta>3000</WahaPorta>
     <WahaKey></WahaKey>
-    <WahaSession></WahaSession>
-    <ThumbsPath></ThumbsPath>
+    <WahaSession>Mateus</WahaSession>
+    <ThumbsPath>/home/mateus/Documents/Frontend/Thumbs/</ThumbsPath>
 </nice>

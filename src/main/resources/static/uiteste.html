@@ -3,10 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Nice Bolos</title>
+    <title>Nice Boloss</title>
     <link rel="stylesheet" href="cardapio.css">
-    <link rel="icon" href="logo.jpg">
+    <link rel="stylesheet" href="https://ka-f.webawesome.com/webawesome@3.15.0/styles/themes/default.css"/>
 </head>
+<script type="module">import 'https://ka-f.webawesome.com/webawesome@3.15.0/components/otp-input/otp-input.js';</script>
 <body>
     <div id="info">
         <h1 id="nice">Nice Bolos</h1>
@@ -31,20 +32,40 @@
     <div id="doces" class="produtosNone"></div>
     <div id="bolos" class="produtosNone"></div>
 
-    <input type="button" class="button" id="continuar" value="Continuar">
-    <div id="fog"></div>
-    <div id="popup">
-        <h1 id="confirmacao">Confirmação do pedido</h1>
-        <input type="button" id="fechar" value="X">
-        <form id="confirmaForm">
-            <div id="campos">
-                <label for="tel">Numero do WhatsApp</label>
-                <input type="tel" id="tel" name="telefone" placeholder="Telefone">
+    <input type="button" class="button" id="continuar" value="Continuar" disabled>
+    <span id="quantidadeProdutos">0</span>
+    <span>produtos selecionados</span>
+    <div id="fog">
+        <div class="popup" id="numero" >
+            <h1 id="confirmacao">Confirmação do pedido</h1>
+            <input type="button" class="fechar" value="X">
+            <form id="confirmaForm">
+                <div id="campos">
+                    <label for="tel">Numero do WhatsApp</label>
+                    <input type="tel" id="tel" name="telefone" placeholder="Telefone">
+                </div>
+                <input type="submit" class="button" id="enviar" value="Enviar">
+            </form>
+        </div>
+        <form class="popup" id="codigo">
+            <input type="button" class="fechar" value="X">
+            <h1 id="verificacao">Verificação</h1>
+            <h1 id="enviamos">Enviamos um codigo no seu WhatsApp, insira ele no campo abaixo</h1>
+            <wa-otp-input length="4" size="l" name="otp"></wa-otp-input>
+            <div id="cooldown">
+                <span>60</span>
+                <input type="button" value="Enviar novamente" disabled>
             </div>
-            <input type="submit" class="button" id="enviar" value="Enviar">
+            <h2>Codigo errado</h2>
+            <input type="submit" value="Enviar" id="enviaCodigo">
         </form>
-        <p id="status" style="display: none">Sucesso, enviamos uma mensagem no seu WhatsApp!</p>
+        <div class="popup" id="feedback">
+            <input type="button" class="fechar" value="X">
+            <h1>Sucesso!</h1>
+            <h2>Pedido enviado no seu WhatsApp, continue por la!</h2>
+        </div>
     </div>
+    <p>Página feita somente para testar a API, a página prinicipal está no repositório NiceBolos</p>
 </body>
 <script src="cardapio.js"></script>
 </html>

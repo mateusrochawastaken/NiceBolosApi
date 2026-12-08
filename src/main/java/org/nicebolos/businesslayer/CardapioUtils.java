@@ -2,25 +2,21 @@ package org.nicebolos.businesslayer;
 
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.nicebolos.EnvManager;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.IOException;
+import java.io.*;
 import java.util.Iterator;
 import java.util.Set;
 
 @Component
 public class CardapioUtils {
+
     JSONObject cardapio;
-    public CardapioUtils(){
-        try {
-            ClassLoader classloader = Thread.currentThread().getContextClassLoader();
-            FileReader reader = new FileReader(classloader.getResource("cardapio.json").getFile());
-            cardapio = new JSONObject(reader.readAllAsString());
-        } catch (IOException e) {
-            throw new Error(e);
-        }
+
+    public CardapioUtils(EnvManager manager){
+        cardapio = manager.getCardapioJson();
     }
 
     /**
@@ -30,6 +26,7 @@ public class CardapioUtils {
      * @return Se o pedido é valido ou não
      */
     public boolean validarPedido(String pedido){
+        if(pedido.equals("{}")) return false;
         try {
             JSONObject pedidoJSON = new JSONObject(pedido);
             Set<String> tiposSet = pedidoJSON.keySet();
@@ -56,6 +53,8 @@ public class CardapioUtils {
         JSONObject pedidoJSON = new JSONObject(pedido);
         StringBuilder msg = new StringBuilder("Pedido:\n");
         Iterator<String> tipos = pedidoJSON.keys();
+        int custo = 0;
+        JSONObject cardapioObject = cardapio.getJSONObject("Cardapio");
         while(tipos.hasNext()) {
             String tipo = tipos.next();
             JSONObject tipoObject = pedidoJSON.getJSONObject(tipo);
@@ -63,9 +62,13 @@ public class CardapioUtils {
             Iterator<String> keys = pedidoJSON.getJSONObject(tipo).keys();
             for (int i = 1; keys.hasNext(); i++) {
                 String key = keys.next();
-                msg.append("[%d] %s:%d unidade(s)\n".formatted(i, key, tipoObject.getInt(key)));
+                int unidades = tipoObject.getInt(key);
+                int preco =  cardapioObject.getJSONObject(tipo).getJSONObject(key).getInt("preco");
+                custo+= preco * unidades;
+                msg.append("[%d] %s:%d unidade(s), %dR$\n".formatted(i, key, unidades,preco * unidades));
             }
         }
+        msg.append("Custo total:").append(custo).append("R$\n");
         msg.append("*Mensagem gerada automaticamente.");
         return msg.toString();
     }
