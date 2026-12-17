@@ -1,7 +1,9 @@
 package org.nicebolos;
 
+import org.apache.juli.logging.Log;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.apache.logging.log4j.core.LoggerContext;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.springframework.boot.CommandLineRunner;
@@ -26,16 +28,18 @@ public class EnvManager{
 
     private JSONObject cardapioJson;
     private Document nicexml;
+    private String home;
 
     public EnvManager(){
-        Logger logger = LogManager.getLogger(EnvManager.class);
         String os = System.getProperty("os.name");
-        String home = SpringConfig.getHome();
+        home = SpringConfig.getHome();
         if(home == null) home = System.getProperty("user.home") + "/.config";
-        logger.trace("Home:{}", home);
         if(os.startsWith("Windows")){
             home = System.getenv("APPDATA");
         }
+        System.setProperty("pedidos",home + "/niceBolos/pedidos.log");
+        Logger logger = LogManager.getLogger(EnvManager.class);
+        logger.trace("Home:{}", home);
         ClassLoader classloader = Thread.currentThread().getContextClassLoader();
         if(!new File(home + "/niceBolos/cardapio.json").exists()){
             try {
@@ -83,6 +87,12 @@ public class EnvManager{
         return cardapioJson;
     }
 
+    public void setCardapioJson(String novoJson) throws IOException {
+        FileWriter cardapioWriter = new FileWriter(home + "/niceBolos/cardapio.json");
+        cardapioWriter.write(novoJson);
+        cardapioWriter.flush();
+        cardapioJson = new JSONObject(novoJson);
+    }
     public Document getNicexml() {
         return nicexml;
     }

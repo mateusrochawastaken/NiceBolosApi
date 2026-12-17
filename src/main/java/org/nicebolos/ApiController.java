@@ -6,6 +6,7 @@ import org.apache.logging.log4j.Logger;
 import org.nicebolos.businesslayer.CardapioUtils;
 import org.nicebolos.dataaaccesslayer.RedisDAO;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
@@ -21,12 +22,10 @@ import org.xml.sax.SAXException;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.URL;
 import java.net.http.HttpClient;
+import java.nio.file.Path;
 import java.security.SecureRandom;
 
 @RestController
@@ -38,12 +37,15 @@ public class ApiController {
     @Autowired
     RedisDAO redisDAO;
 
+    EnvManager manager;
+
     Logger logger;
     Document nicexml;
 
     public ApiController(EnvManager manager){
         logger = LogManager.getLogger(ApiController.class);
         nicexml = manager.getNicexml();
+        this.manager = manager;
     }
 
     /**
@@ -57,9 +59,11 @@ public class ApiController {
      * os únicos erros retornados são se o telefone for inválido se o pedido for inválido,
      * ambos HTTP 400.
      */
+    //Sei que cors assim nao é tao seguro mas pro escopo do projeto acho ok
+    @CrossOrigin(originPatterns = "*",allowCredentials = "true")
     @PostMapping("/enviar-comanda")
-    public ResponseEntity<String> enviarComanda(@CookieValue(name = "telefone") String telefone,
-                                                @RequestBody String body, @CookieValue(name="chave") String chave){
+    public ResponseEntity<String> enviarComanda(@RequestHeader(name = "telefone") String telefone,
+                                                @RequestBody String body, @RequestHeader(name="chave") String chave){
         String key = nicexml.getElementsByTagName("WahaKey").item(0).getTextContent();
         String porta = nicexml.getElementsByTagName("WahaPorta").item(0).getTextContent();
         String session = nicexml.getElementsByTagName("WahaSession").item(0).getTextContent();
@@ -84,7 +88,7 @@ public class ApiController {
                 RestClient.ResponseSpec responseSpec = wahaBodySpec.body(responseBody.toString()).retrieve();
                 redisDAO.setUltimoPedido(telefone);
                 logger.trace("Status code da coneção com a WAHA:" + responseSpec.toBodilessEntity().getStatusCode());
-                return ResponseEntity.status(201).header("Access-Control-Allow-Origin","*").build();
+                return ResponseEntity.status(201).build();
             }else{
                 logger.trace("Chave" + chave+  " inválida! para o numero " + telefone);
                 return ResponseEntity.badRequest().header("Access-Control-Allow-Origin","*")
@@ -102,20 +106,12 @@ public class ApiController {
     /**
      * Lê e retorna o conteúdo do arquivo cardapio.json, que deve ser um resource acessível pelo classloader.
      */
+    @CrossOrigin("*")
     @GetMapping("/obter-cardapio")
     public ResponseEntity<String> obterCardapio(){
-        try {
-            String cardapio;
-            ClassLoader classloader = Thread.currentThread().getContextClassLoader();
-            InputStreamReader reader = new InputStreamReader(classloader.getResourceAsStream("cardapio.json"));
-            cardapio = reader.readAllAsString();
-            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
-                    .header("Access-Control-Allow-Origin","*").body(cardapio);
-        }catch (Exception e){
-            logger.error(e);
-            return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_JSON)
-                    .body("{\"mensagem\":\"Erro ao obter cardápio, tente mais tarde ou contate a administração do servidor\"");
-        }
+        String cardapio = manager.getCardapioJson().toString();
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
+                .header("Access-Control-Allow-Origin","*").body(cardapio);
     }
 
     /**
@@ -126,6 +122,7 @@ public class ApiController {
      * ou o numero nao for brasileiro, da HTTP 400,se o server ja estiver mandando muitos codigos,
      * da erro 503, Se enviar a mensagem, da HTTP 201.
      */
+    @CrossOrigin("*")
     @PostMapping("/enviar-codigo")
     public ResponseEntity<String> enviarCodigo(@RequestParam(name = "telefone") String telefone){
         if(redisDAO.getCodigosAtivos() >= 5){
@@ -153,6 +150,7 @@ public class ApiController {
         JSONObject existsJSON = new JSONObject(existsBody);
         if(existsJSON.getBoolean("numberExists")) {
             if(redisDAO.codigoExists(telefone)){
+                logger.trace("Timeout registrado nos codigos");
                 return ResponseEntity.badRequest().contentType(MediaType.APPLICATION_JSON)
                         .body("{\"codigoErro\":4,\"mensagem\":\"Aguarde antes de enviar mais codigos.\"}");
             }
@@ -167,9 +165,11 @@ public class ApiController {
                     "*Mensagem gerada automaticamente, se voce nao acessou a Nice Bolos, apenas ignore.");
             RestClient.ResponseSpec responseSpec = wahaBodySpec.body(responseBody.toString()).retrieve();
             if(responseSpec.toBodilessEntity().getStatusCode() == HttpStatusCode.valueOf(201)){
+                logger.trace("Codigo " + codigo +  " persistido");
                 redisDAO.saveCodigo(telefone,codigo,existsJSON.getString("chatId"));
-                return ResponseEntity.status(201).build();
+                return ResponseEntity.status(201).header("Access-Control-Allow-Origin","*").build();
             }else{
+                logger.error("Erro 500 ao enviar codigo");
                 return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_JSON)
                         .body("{\"mensagem\":\"Não foi possível enviar o código, tente novamente ou contate a administração do servidor\"");
             }
@@ -186,6 +186,7 @@ public class ApiController {
      * @param codigo codigo para verificar
      * @return HTTP 200, o que muda é que, se a chave for inválida, o json vai ser chave:null
      */
+    @CrossOrigin("*")
     @GetMapping("/verificar-codigo")
     public ResponseEntity<String> verificarCodigo(@RequestParam(name = "telefone") String telefone,
                                                   @RequestParam(name = "codigo") String codigo){
@@ -194,11 +195,63 @@ public class ApiController {
             SecureRandom secureRandom = new SecureRandom();
             int chave = secureRandom.nextInt(100000000, 999999999);
             redisDAO.saveChave(telefone,chave,chatId);
+            logger.trace("Codigo" + codigo +  "verificado, enviando chave " + chave);
             return ResponseEntity.status(200).contentType(MediaType.APPLICATION_JSON).
                     body("{\"chave\":\"" + chave + "\"}");
         }else{
+            logger.trace("Codigo " + codigo +  " inválido");
             return ResponseEntity.status(200).contentType(MediaType.APPLICATION_JSON)
                     .body("{\"chave\":null}");
+        }
+    }
+
+    /**
+     * Salva uma thumbnail de produto na pasta especificada no xml, precisa de senha
+     * @param bodyStream thumbnail
+     * @param nome nome do arquivo
+     * @param senha senha(definida na xml)
+     */
+    @PostMapping("/enviarThumb")
+    public ResponseEntity<String> enviarThumb(InputStream bodyStream,
+                                              @RequestParam(name = "nome") String nome,
+                                              @RequestParam(name= "senha") String senha){
+        if(!senha.equals(manager.getNicexml().getElementsByTagName("SenhaEditor").item(0).getTextContent())){
+            return ResponseEntity.badRequest().build();
+        }
+        String path = nicexml.getElementsByTagName("ThumbsPath").item(0).getTextContent();
+        try {
+            FileOutputStream outputStream = new FileOutputStream(Path.of(path,nome).toString());
+            for(int i = bodyStream.read();i != -1;i = bodyStream.read()){
+                outputStream.write(i);
+            }
+            outputStream.flush();
+            logger.trace("Thumb" + nome + " persistida!");
+            return ResponseEntity.ok().build();
+        } catch (IOException e) {
+            logger.error("Falha ao persistir thumb.",e);
+            return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"mensagem\":\"Erro interno ao persistir thumb\"}");
+        }
+    }
+
+    /**
+     * Atualiza o cardapio.json, precisa de senha
+     * @param novoJson json para sobrescrever o cardapio
+     * @param senha senha(definida na xml)
+     */
+    @PostMapping("/atualizarJson")
+    public ResponseEntity<String> atualizarJson(@RequestBody String novoJson,
+                                                @RequestParam(name= "senha") String senha){
+        if(!senha.equals(manager.getNicexml().getElementsByTagName("SenhaEditor").item(0).getTextContent())){
+            return ResponseEntity.badRequest().build();
+        }
+        try {
+            manager.setCardapioJson(novoJson);
+            logger.trace("Json atualizado");
+            return ResponseEntity.ok().build();
+        }catch (IOException e){
+            return ResponseEntity.internalServerError().contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"mensagem\":\"Erro ao escrever o json\"}");
         }
     }
 }

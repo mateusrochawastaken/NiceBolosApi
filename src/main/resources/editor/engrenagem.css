@@ -1,0 +1,70 @@
+@keyframes ldio-freyurszfti {
+   0% { transform: rotate(0deg) }
+  50% { transform: rotate(22.5deg) }
+ 100% { transform: rotate(45deg) }
+}
+
+.engrenagem {
+  /* Esses comentarios sao de IA, cuidado
+  /* Tamanho base – mude aqui (aceita px, rem, vmin, em…) */
+  --gear-size: 80px;
+
+  width: var(--gear-size);
+  height: var(--gear-size);
+  /* 20 unidades = tamanho total. Logo 1em = 5% do container */
+  font-size: calc(var(--gear-size) / 20);
+
+  display: inline-block;
+  overflow: hidden;
+  background: none;
+  position: relative;
+}
+
+.ldio-freyurszfti {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform: translateZ(0) scale(1);
+  backface-visibility: hidden;
+  transform-origin: 0 0;
+}
+
+.ldio-freyurszfti > div {
+  transform-origin: 10em 10em;          /* era 100px 100px */
+  animation: ldio-freyurszfti 0.2s infinite linear;
+}
+
+.ldio-freyurszfti > div div {
+  position: absolute;
+  width: 2.2em;                        /* era 22px  */
+  height: 15.2em;                      /* era 152px */
+  background: #ffffff;
+  left: 10em;                          /* era 100px */
+  top: 10em;                           /* era 100px */
+  transform: translate(-50%, -50%);
+}
+
+.ldio-freyurszfti > div div:nth-child(1) {
+  width: 12em;                         /* era 120px */
+  height: 12em;                        /* era 120px */
+  border-radius: 50%;
+}
+
+.ldio-freyurszfti > div div:nth-child(6) {
+  width: 8em;                          /* era 80px  */
+  height: 8em;                         /* era 80px  */
+  background: #d2d3d4;
+  border-radius: 50%;
+}
+
+.ldio-freyurszfti > div div:nth-child(3) {
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.ldio-freyurszfti > div div:nth-child(4) {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.ldio-freyurszfti > div div:nth-child(5) {
+  transform: translate(-50%, -50%) rotate(135deg);
+}
+
+.ldio-freyurszfti div { box-sizing: content-box; }

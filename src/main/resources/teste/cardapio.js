@@ -1,4 +1,4 @@
-const APIURL = "http://64.181.166.221"
+const APIURL = /*[[${APIHOST}]]*/ "http://localhost:80"
 let tipo = "Salgados"
 let comanda ={}
 let json

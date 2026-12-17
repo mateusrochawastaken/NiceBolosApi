@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nice Bolos</title>
+    <link rel="stylesheet" data-th-href="${engrenagemcss}" href="engrenagem.css">
+    <link rel="stylesheet" data-th-href="${maincss}" href="main.css">
+</head>
+<body>
+    <div id="menu">
+        <h1>Editor de cardápio</h1>
+        <div style="display: flex;align-items: center;">
+            <input type="button" value="Salvar" id="salvar">
+            <div class="engrenagem" style="display: none;">
+                <div class="ldio-freyurszfti">
+                <div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+                </div>
+            </div>
+            <img id="check" src="/editor/imagens/check.png" style="display: none">
+            <div id="falha" class="deletar" style="display: none">
+                <span>X</span>
+            </div>
+        </div>
+    </div>
+    <div id="preview">
+        <div id="tipo">
+            <input type="button" value="Salgados">
+            <input type="button" value="Bolos">
+            <input type="button" value="Doces">
+        </div>
+        <div id="salgados" class="produtos">
+            <input type="button" class="add" value="+">
+        </div>
+        <div id="doces" class="produtosNone">
+            <input type="button" class="add" value="+">
+        </div>
+        <div id="bolos" class="produtosNone">
+            <input type="button" class="add" value="+">
+        </div>
+    </div>
+    <div id="novoGenerico" class="produto" style="display: none" thumb="">
+        <div class="full">
+            <div class="thumbDiv">
+                <img class="thumb" hidden>
+                <label class="thumbLabel botao">Selecionar imagem</label>
+                <input class="thumbInput" type="file" accept="image/*" hidden>
+            </div>
+        </div>
+        <input class="novoDeletar" type="button" value="X">
+        <input class="editavelH1" type="text" placeholder="Nome">
+        <div class="precoDiv">
+            <span>Preço:</span>
+            <input class="editavelH2" type="text" placeholder="X">
+            <span>R$</span>
+        </div>
+        <div class="qtdade">
+            <input type="button" value="-">
+            <input type="text">
+            <input type="button" value="+">
+        </div>
+    </div>
+    <div id="produtoExemplo" class="produto" style="display: none;">
+        <img src="">
+        <input class="deletar" type="button" value="X">
+        <h1></h1>
+        <div class="precoDiv">
+            <span>Preço</span>
+            <h2></h2>
+            <span>R$</span>
+        </div>
+        <div class="qtdade">
+            <input class="menos" type="button" value="-">
+            <input type="text" value="0">
+            <input class="mais" type="button" value="+">
+        </div>
+    </div>
+</body>
+<script data-th-src="${js}" src="main.js"></script>
+</html>

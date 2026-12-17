@@ -2,6 +2,7 @@
 <nice>
     <WahaPorta>3000</WahaPorta>
     <WahaKey></WahaKey>
-    <WahaSession>Mateus</WahaSession>
-    <ThumbsPath>/home/mateus/Documents/Frontend/Thumbs/</ThumbsPath>
+    <WahaSession></WahaSession>
+    <ThumbsPath></ThumbsPath>
+    <SenhaEditor></SenhaEditor>
 </nice>

@@ -21,6 +21,9 @@
         <Console name="SPRING">
             <PatternLayout pattern="%level %style{[%d{HH:mm:ss}] Spring:}{#CAF75F} %m%n"/>
         </Console>
+        <File name="PEDIDOS" fileName="/home/ubuntu/.config/niceBolos/pedidos.log">
+
+        </File>
     </Appenders>
     <Loggers>
         <Root level="INFO">
@@ -36,6 +39,9 @@
             </AppenderRef>
             <AppenderRef ref="ERROR">
                 <LevelMatchFilter level="ERROR" onMatch="ACCEPT" onMismatch="DENY"/>
+            </AppenderRef>
+            <AppenderRef ref="PEDIDOS">
+
             </AppenderRef>
         </Logger>
 

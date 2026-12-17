@@ -1,0 +1,212 @@
+$fundo:#ebb1c3;
+$produto:#f39f90;
+$vinho:#69142f;
+body{
+    display: grid;
+    grid-template-rows: min-content 1fr;
+    height: 100vh;
+    margin: 0;
+}
+
+#menu{
+    display: flex;
+    height: 80px;
+    gap:50px;
+    align-items: center;
+    background-color: $vinho;
+    input{
+        background-color: transparent;
+        height: 80px;
+        color: white;
+        border: none;
+        font-size: xx-large;
+    }
+    input:hover{
+        background-color: #2e0814;
+    }
+    h1{
+        color: white;
+        margin: 0;
+    }
+    img{
+        height: 60px;
+        width: 60px;
+    }
+}
+
+#preview{
+    display: grid;
+    grid-template-rows: min-content 1fr;
+    background-color: $fundo;
+    margin: 0px;
+    width: 100vw;
+    height: 100%;
+    overflow: hidden;
+}
+#tipo{
+    display: flex;
+    justify-content: center;
+    gap:4vw;
+    padding: 20px;
+    box-sizing: border-box;
+    width: 100vw;
+}
+
+#tipo > input{
+    width: 250px;
+    font-size: x-large;
+    font-family: "Anton SC",sans-serif;
+    font-weight: 400;
+    color: white;
+    background-color: $vinho;
+    border: none;
+    border-radius: 20px;
+}
+.produtosNone{
+    display: none;
+}
+.produtos{
+    display: flex;
+    flex-wrap: wrap;
+    gap:50px;
+    height: 100%;
+    overflow-y: scroll;
+    scrollbar-color: $vinho #1f0a0a;
+    box-sizing: border-box;
+    padding: 2%;
+}
+.produto{
+    display: grid;
+    grid-template-areas: "a b" "c c" "d d" "e e" "f f";
+    grid-template-rows: 203px 3fr 3fr min-content;
+    justify-items: center;
+    height: 400px;
+    width: 320px;
+    background-color: $produto;
+    border-radius: 15%;
+    color: white;
+    img{
+        grid-row:1;
+        height: 203px;
+        width: 320px;
+        border-radius: 15%; 
+    }
+    h1,.editavelH1{
+        width: 90%;
+        background-color: transparent;
+        font-size: 2em;
+        text-align: center;
+        text-decoration: underline;
+        color:white;
+        border-radius: 30px;
+        margin: 0;
+    }
+    h2,.editavelH2,span{
+        display: inline;
+        font-size: 1.5em;
+        font-weight: bold;
+        width: 50px;
+        text-align: center;
+        background-color: transparent;
+        color: $vinho;
+        border-radius: 30px;
+        margin: 0;
+        grid-row:3;
+    }
+    .precoDiv{
+        grid-area: d;
+    }
+}
+
+.deletar,.novoDeletar{
+    width: 30px;
+    height: 30px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 100%;
+    border: solid white;
+    background-color: $vinho;
+    color: white;
+    font-weight: bold;
+}
+#falha{
+    display: flex;
+    background-color: red;
+}
+.add{
+    font-size: 200px;
+    height: 400px;
+    width: 340px;
+    border: solid;
+    border-radius: 15%;
+    background-color: $produto;
+}
+.add:hover{
+    background-color: #ff6f56;
+}
+
+.footer{
+    z-index: -1;
+    position: absolute;
+    bottom: 0;
+    width: 100vw;
+}
+.qtdade{
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    border-radius: 50px;
+    background-color: #1f0a0a;
+    width: 50%;
+    height: fit-content;
+    grid-row: 4;
+    input[type="button"]{
+        background-color: #69142f;
+        border: none;
+        border-radius: 100%;
+        color: white;
+        font-size: large;
+    }
+    input[type="text"]{
+        width: 20px;
+        color: white;
+        background-color: transparent;
+        border: none;
+        font-size: large;
+    }
+}
+.botao{
+    padding: 10px;
+    width: 350px;
+    font-size: xx-large;
+    color: white;
+    background-color: #69142f;
+    border: none;
+    border-radius: 20px;
+}
+
+#fog{
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    position: absolute;
+    top:0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.685);
+    h1{
+        color: white;
+        text-decoration: underline;
+    }
+}
+.thumbDiv{
+    align-self: center;
+}
+.full{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 320px;
+}
